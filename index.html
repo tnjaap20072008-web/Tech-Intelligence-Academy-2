@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technology Intelligence Academy</title>
+<style>
+:root{--bg:#f3f5f6;--card:#fff;--ink:#14232d;--mute:#5b6b75;--line:#d5dde2;--acc:#0b6e8a;--acc2:#e0a100;--ok:#2a7d4f;--bad:#b3392f}
+@media(prefers-color-scheme:dark){:root{--bg:#10191f;--card:#17232b;--ink:#e6eef2;--mute:#9bb0bb;--line:#2a3a44;--acc:#4fb4d0;--acc2:#f0b92b;--ok:#5cc08a;--bad:#e8786e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .4em}
+header{padding:28px 20px 0;max-width:1000px;margin:auto}header h1{font-size:1.9rem}header p{color:var(--mute);margin:0 0 16px;max-width:60ch}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);max-width:1000px;margin:auto;padding:0 20px}
+nav button{background:none;border:0;color:var(--mute);padding:10px 14px;font:inherit;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{max-width:1000px;margin:auto;padding:20px}section{display:none}section.on{display:block}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}input{flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card h3{font-size:1.1rem}.tag{display:inline-block;font-size:.8rem;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 6px;margin:0 6px 6px 0}
+.mute{color:var(--mute);font-size:.92rem}.btn{background:var(--acc);color:var(--bg);border:0;border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.flash{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.15rem;cursor:pointer;border-left:5px solid var(--acc2)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+ul.q{padding-left:20px}details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}
+.up{color:var(--ok)}.watch{color:var(--acc2)}footer{max-width:1000px;margin:auto;padding:10px 20px 40px;color:var(--mute);font-size:.85rem}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+</style></head><body>
+<header><h1>Technology Intelligence Academy</h1><p>Learn the technologies, know the companies, and judge which ones deserve recognition.</p></header>
+<nav role="tablist" id="nav"></nav>
+<main>
+<section id="library"><div class="bar"><input id="tq" type="search" placeholder="Search technologies" aria-label="Search technologies"><select id="tc" aria-label="Category"></select></div><div class="grid" id="tg"></div></section>
+<section id="companies"><div class="bar"><input id="cq" type="search" placeholder="Search companies" aria-label="Search companies"><select id="cc" aria-label="Category"></select><select id="cr" aria-label="Region"></select></div><div class="grid" id="cg"></div><p class="mute">Starter profiles. Verify each against the company's own site before you publish.</p></section>
+<section id="learn"><div class="bar"><button class="btn" id="mFlash">Flashcards</button><button class="btn alt" id="mQuiz">Quiz</button></div><div id="lb"></div></section>
+<section id="bpr"><div class="card"><h3>Award suitability check</h3><p class="mute">Score each criterion from 1 (weak) to 5 (strong).</p><div id="crit"></div><div class="row"><strong>Suitability</strong><strong id="score">0%</strong></div><div class="meter"><i id="sbar" style="width:0"></i></div><p id="verdict"></p></div><h2 style="margin-top:22px">Discussion questions for CEO / CTO</h2><div class="grid" id="qs"></div></section>
+<section id="dash"><div class="grid" id="dg"></div><div class="card" style="margin-top:14px"><h3>Revise next</h3><div id="rev"></div><button class="btn alt" id="reset" style="margin-top:12px">Reset progress</button></div></section>
+<section id="radar"><div class="bar"><select id="rt" aria-label="Type"></select></div><div id="rg"></div></section>
+</main>
+<footer>Progress is saved in this browser only.</footer>
+<script>
+const T=[
+["Artificial Intelligence","Software","Systems that learn patterns from data to predict, generate or decide.","Data → model training → inference service → feedback loop"],
+["Machine Learning Operations","Software","Practices for deploying, monitoring and retraining models reliably.","Feature store → training pipeline → registry → monitored deployment"],
+["Precision Agriculture","AgriTech","Using sensors, satellites and analytics to tune inputs field by field.","Field sensors + imagery → analytics → advisory → farmer app"],
+["Remote Sensing","AgriTech","Observing land and crops from satellites or aircraft.","Satellite → ground station → processing → indices (e.g. NDVI)"],
+["Multi-tenant SaaS","Enterprise SaaS","One application serving many customers with isolated data.","Shared app tier → tenant-aware data layer → admin/billing plane"],
+["API Management","Enterprise SaaS","Controlling, securing and measuring access to services.","Client → gateway → auth/rate limit → backend services"],
+["Industrial Robotics","Robotics","Programmable machines that do physical work in factories and warehouses.","Sensors → controller → actuators, with a safety layer"],
+["Autonomous Mobile Robots","Robotics","Robots that navigate on their own using maps and sensors.","Lidar/camera → SLAM → planner → drive control → fleet manager"],
+["Industrial IoT","IoT","Connected machines streaming data for monitoring and control.","Device → edge gateway → cloud broker → analytics → dashboards"],
+["Edge Computing","IoT","Processing data close to where it is produced.","Device → edge node (local inference) → cloud sync"],
+["Unmanned Aerial Systems","Drone Technology","Drones plus the payloads, software and rules to operate them.","Airframe → flight controller → payload → ground station → data pipeline"],
+["Computer Vision","Software","Extracting meaning from images and video.","Camera → preprocessing → detection model → decision logic"]];
+const C=[
+["Cropin","India","AgriTech","Farm data and crop intelligence for agribusinesses.","Agrivi, FarmERP","https://www.cropin.com"],
+["Freshworks","India","Enterprise SaaS","Customer and employee service software.","Zendesk, HubSpot","https://www.freshworks.com"],
+["Zoho","India","Enterprise SaaS","Broad suite of business applications.","Microsoft 365, Salesforce","https://www.zoho.com"],
+["Addverb","India","Robotics","Warehouse automation and mobile robots.","Locus Robotics, Geek+","https://addverb.com"],
+["ideaForge","India","Drone Technology","Drones for defence and surveying.","AeroVironment, Parrot","https://ideaforge.co.in"],
+["Grab","Southeast Asia","Enterprise SaaS","Super-app with a growing merchant software arm.","Gojek, Uber","https://www.grab.com"]];
+const Q=[
+["What problem do your customers pay you to solve, and how do you measure it?"],
+["Which part of your technology could a competitor not copy within two years?"],
+["What does your largest customer case show, in numbers?"],
+["How do you handle security, data privacy and uptime commitments?"],
+["Where will your next 12 months of product investment go, and why?"],
+["What would make a customer leave you?"]];
+const CR=["Technical originality","Customer proof","Market traction","Business model strength","Team and leadership","Responsible practice"];
+const R=[
+["Emerging","Agentic AI in enterprise workflows","Software vendors are embedding task-running AI agents into products.","up"],
+["Emerging","Edge AI chips for IoT","More inference moves onto devices, cutting cloud cost and delay.","up"],
+["Market","Warehouse robot consolidation","Smaller robotics firms are being acquired by larger automation players.","watch"],
+["Innovation","Drone-in-a-box inspection","Docked drones that launch on a schedule without a pilot.","up"],
+["Market","Regulation of drones and AI","Rules are tightening in several regions you cover.","watch"]];
+const S=JSON.parse(localStorage.getItem("tia")||'{"box":{},"quiz":{}}');
+const save=()=>localStorage.setItem("tia",JSON.stringify(S));
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tabs=[["library","Knowledge library"],["companies","Companies"],["learn","Learning centre"],["bpr","Award suitability"],["dash","My dashboard"],["radar","Technology radar"]];
+$("nav").innerHTML=tabs.map(([i,n])=>`<button role="tab" data-t="${i}">${n}</button>`).join("");
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===id));if(id==="dash")dash();location.hash=id}
+$("nav").onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+const opts=(a,l)=>`<option value="">${l}</option>`+[...new Set(a)].sort().map(x=>`<option>${esc(x)}</option>`).join("");
+// V1
+$("tc").innerHTML=opts(T.map(t=>t[1]),"All categories");
+function lib(){const q=$("tq").value.toLowerCase(),c=$("tc").value;const r=T.filter(t=>(!c||t[1]===c)&&(t[0]+t[2]).toLowerCase().includes(q));
+$("tg").innerHTML=r.map(t=>`<article class="card"><span class="tag">${esc(t[1])}</span><h3>${esc(t[0])}</h3><p>${esc(t[2])}</p><details><summary>Architecture</summary><p class="mute">${esc(t[3])}</p></details></article>`).join("")||'<p class="mute">No match. Try a shorter search term.</p>'}
+$("tq").oninput=$("tc").onchange=lib;
+// V2
+$("cc").innerHTML=opts(C.map(c=>c[2]),"All categories");$("cr").innerHTML=opts(C.map(c=>c[1]),"All regions");
+function comp(){const q=$("cq").value.toLowerCase();const r=C.filter(c=>(!$("cc").value||c[2]===$("cc").value)&&(!$("cr").value||c[1]===$("cr").value)&&c.join(" ").toLowerCase().includes(q));
+$("cg").innerHTML=r.map(c=>`<article class="card"><span class="tag">${esc(c[2])}</span><span class="tag">${esc(c[1])}</span><h3>${esc(c[0])}</h3><p>${esc(c[3])}</p><p class="mute">Competitors: ${esc(c[4])}</p><a href="${esc(c[5])}" target="_blank" rel="noopener">Visit website</a></article>`).join("")||'<p class="mute">No companies match these filters.</p>'}
+$("cq").oninput=$("cc").onchange=$("cr").onchange=comp;
+// V3 spaced repetition (Leitner boxes 1-5; lower box = shown sooner)
+const box=i=>S.box[i]||1;let mode="flash",cur=null,shown=false;
+function next(){const w=T.map((_,i)=>[i,6-box(i)]);const tot=w.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;for(const[i,x]of w){if((r-=x)<=0)return i}return 0}
+function flash(){cur=next();shown=false;draw()}
+function draw(){const t=T[cur];$("lb").innerHTML=`<div class="card flash" id="fc" tabindex="0" role="button" aria-label="Flip card">${shown?esc(t[2]):`<strong>${esc(t[0])}</strong>`}</div><div class="bar" style="margin-top:12px">${shown?'<button class="btn" id="k">I knew it</button><button class="btn alt" id="d">Not yet</button>':'<button class="btn alt" id="f">Show answer</button>'}</div><p class="mute">Cards you miss come back sooner.</p>`;
+const fl=()=>{shown=true;draw()};$("fc").onclick=fl;if(!shown)$("f").onclick=fl;else{$("k").onclick=()=>{S.box[cur]=Math.min(5,box(cur)+1);save();flash()};$("d").onclick=()=>{S.box[cur]=1;save();flash()}}}
+function quiz(){const i=next(),t=T[i];const w=T.filter((_,j)=>j!==i).sort(()=>Math.random()-.5).slice(0,3);const o=[...w,t].sort(()=>Math.random()-.5);
+$("lb").innerHTML=`<div class="card"><p>Which technology is this?</p><p><strong>${esc(t[2])}</strong></p>${o.map(x=>`<button class="opt" data-n="${esc(x[0])}">${esc(x[0])}</button>`).join("")}<div id="fb"></div></div>`;
+$("lb").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const ok=b.dataset.n===t[0];document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.n===t[0])x.classList.add("ok")});if(!ok)b.classList.add("bad");
+S.quiz.a=(S.quiz.a||0)+1;if(ok)S.quiz.c=(S.quiz.c||0)+1;S.box[i]=ok?Math.min(5,box(i)+1):1;save();$("fb").innerHTML=`<p>${ok?"Correct.":"Not quite. The answer is "+esc(t[0])+"."}</p><button class="btn" id="nx">Next question</button>`;$("nx").onclick=quiz}}
+$("mFlash").onclick=()=>{$("lb").onclick=null;flash()};$("mQuiz").onclick=quiz;
+// V4
+$("crit").innerHTML=CR.map((c,i)=>`<div class="row"><label for="c${i}">${c}</label><select id="c${i}"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>`).join("");
+function bpr(){const s=CR.reduce((a,_,i)=>a+ +$("c"+i).value,0),p=Math.round((s-CR.length)/(CR.length*4)*100);$("score").textContent=p+"%";$("sbar").style.width=p+"%";
+$("verdict").textContent=p>=75?"Strong candidate. Prepare a detailed case file.":p>=50?"Promising. Close the weakest criterion before you decide.":"Not ready. Gather more evidence first."}
+$("crit").onchange=bpr;bpr();
+$("qs").innerHTML=Q.map(q=>`<div class="card">${esc(q[0])}</div>`).join("");
+// V5
+function dash(){const n=T.length,k=Object.values(S.box).filter(b=>b>=4).length,seen=Object.keys(S.box).length,a=S.quiz.a||0,c=S.quiz.c||0;
+const m=(l,v,p)=>`<div class="card"><p class="mute">${l}</p><h2>${v}</h2><div class="meter"><i style="width:${p}%"></i></div></div>`;
+$("dg").innerHTML=m("Technologies mastered",`${k} of ${n}`,k/n*100)+m("Technologies studied",`${seen} of ${n}`,seen/n*100)+m("Quiz accuracy",a?Math.round(c/a*100)+"%":"No answers yet",a?c/a*100:0);
+const gaps=T.map((t,i)=>[t[0],box(i)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).slice(0,6);
+$("rev").innerHTML=gaps.map(g=>`<div class="row"><span>${esc(g[0])}</span><span class="mute">Level ${g[1]} of 5</span></div>`).join("")||'<p class="mute">No gaps. Keep going in the Learning centre.</p>'}
+$("reset").onclick=()=>{if(confirm("Reset all progress?")){S.box={};S.quiz={};save();dash()}};
+// V6
+$("rt").innerHTML=opts(R.map(r=>r[0]),"All types");
+function radar(){const f=$("rt").value;$("rg").innerHTML=R.filter(r=>!f||r[0]===f).map(r=>`<div class="card" style="margin-bottom:10px"><span class="tag">${r[0]}</span><span class="${r[3]}">${r[3]==="up"?"Rising":"Watch"}</span><h3>${esc(r[1])}</h3><p class="mute">${esc(r[2])}</p></div>`).join("")}
+$("rt").onchange=radar;
+lib();comp();radar();flash();show(tabs.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):"library");
+</script></body></html>
